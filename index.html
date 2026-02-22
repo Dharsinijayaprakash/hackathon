@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Dashboard</title>
+</head>
+<style>
+    body{
+        font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+        text-align: center;
+        transition: background-color 0.3s, color 0.3s;
+        border-style: dotted;
+        
+    }
+    body.light{background-color: rgb(222, 251, 248); color: #000;}
+    body.dark{background-color: #1a1a1a; color: #fff;}
+    body.blue{background-color: #162a5f; color: #fff;}
+    
+    input[type="text"]{
+        width: 50%;
+        padding: 8px;
+        margin: 5px 0 10px 0;
+        border: 2px solid #d0acdd;
+        border-radius: 5px;
+    }
+    button{padding: 8px 16px; margin: 5px; cursor: pointer; border-radius: 5px; border: none;}
+    .theme-btn{background: #298c97; color: white;}
+    .task-item{margin: 10px auto; width: 50%; text-align: left; padding: 8px; background: rgba(255,255,255,0.1); border-radius: 5px;}
+    .task-item button{padding: 4px 8px; margin-left: 10px;}
+</style>
+<body class="light">
+    <h1>🎯PRODUCTIVITY DASHBOARD🎯</h1>
+    <h2 id="time"></h2>
+    
+    <div>
+        <button class="theme-btn" onclick="setTheme('light')">Light</button>
+        <button class="theme-btn" onclick="setTheme('dark')">Dark</button>
+        <button class="theme-btn" onclick="setTheme('blue')">Blue</button>
+    </div>
+    
+    <h2>Today's task📋</h2>
+    <input type="text" id="task" placeholder="Enter a task" /><br />
+    <button class="theme-btn" onclick="add()">ADD TASK</button>
+    
+    <h3>✅Completed: <span id="count">0</span></h3>
+    <div id="taskList"></div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+function updateTime(){
+    document.getElementById('time').textContent = new Date().toLocaleTimeString();
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+function setTheme(theme){
+    document.body.className = theme;
+    localStorage.setItem('theme', theme);
+}
+
+function add(){
+    const input = document.getElementById('task');
+    if(input.value.trim()){
+        tasks.push({text: input.value, done: false});
+        input.value = '';
+        save();
+    }
+}
+
+function toggle(i){
+    tasks[i].done = !tasks[i].done;
+    save();
+}
+
+function remove(i){
+    tasks.splice(i, 1);
+    save();
+}
+
+function save(){
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    render();
+}
+
+function render(){
+    const list = document.getElementById('taskList');
+    const count = tasks.filter(t => t.done).length;
+    document.getElementById('count').textContent = count;
+    list.innerHTML = tasks.map((t, i) => 
+        `<div class="task-item">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggle(${i})">
+            <span style="${t.done ? 'text-decoration: line-through' : ''}">${t.text}</span>
+            <button onclick="remove(${i})">Delete</button>
+        </div>`
+    ).join('');
+}
+const savedTheme = localStorage.getItem('theme') || 'light';
+setTheme(savedTheme);
+render();
+</script>
+</body>
+</html>
